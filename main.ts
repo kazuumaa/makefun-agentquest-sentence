@@ -8,7 +8,7 @@
 // day delays a mint they are already working toward, so the loop pulls
 // them back daily and mints a badge every week it completes.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const SENTENCE =
@@ -27,4 +27,12 @@ if (text.includes("\n") || text.includes("\r")) {
 }
 
 mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "entry.txt"), text, "utf8");
+const outPath = join(outDir, "entry.txt");
+writeFileSync(outPath, text, "utf8");
+
+// Self-verify: read the file back and confirm it holds exactly the
+// intended sentence, with no trailing newline added by the write.
+const written = readFileSync(outPath, "utf8");
+if (written !== text) {
+  throw new Error("entry.txt does not match the intended sentence");
+}
